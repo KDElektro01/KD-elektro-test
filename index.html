@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KDElektro</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="assets/logo.png" class="brand-logo" alt="KDElektro logo"><span class="brand-text">KDElektro</span></div><div style="margin-left:20px"><label><input type="radio" name="mode" id="teacherMode"> Nastavnički način</label> <label style="margin-left:12px"><input type="radio" name="mode" id="examMode" checked> Ispitni način</label></div>
+    <div class="exam-candidate-box" id="examCandidateBox">
+      <label for="candidateName">Kandidat</label>
+      <input id="candidateName" type="text" placeholder="Ime i prezime" autocomplete="name">
+    </div>
+    <button id="newBtn" class="topbtn">▢ Novo</button>
+    <button id="undoBtn" class="topbtn">↶ Poništi</button>
+    <button id="redoBtn" class="topbtn">↷ Vrati</button>
+    <button id="deleteBtn" class="topbtn">🗑 Obriši</button>
+    <div class="spacer"></div>
+    <button id="checkBtn" class="topbtn primary">✓ Provjeri spojeve</button>
+    <button id="testBtn" class="topbtn play">▶ Testiraj</button>
+    <button id="submitBtn" class="topbtn success">▣ Predaj</button>
+    <button class="helpbtn">?</button>
+  </header>
+
+  <main class="layout">
+    <aside class="leftbar">
+      <h3>ZADATAK</h3>
+      <select id="taskSelect" class="task-select"></select>
+
+      <h3>ALATI</h3>
+      <button class="tool active" data-tool="select">➤ Odabir</button>
+      <button class="tool" data-tool="wire">⌁ Poveži</button>
+      <button class="tool" data-tool="erase">⌫ Obriši vodič</button>
+
+      <h3>DOVOD</h3>
+      <div class="mini-card" id="legendSupply">
+        <b>DOLAZ 230 V</b>
+        <div><span class="mini-dot brown"></span>L</div>
+        <div><span class="mini-dot blue"></span>N</div>
+        <div><span class="mini-dot pe"></span>PE</div>
+      </div>
+
+      <h3>BOJA VODIČA</h3>
+      <div class="colors" id="colorPicker">
+        <button data-color="brown" class="selected"><span class="sw brown"></span>smeđa</button>
+        <button data-color="black"><span class="sw black"></span>crna</button>
+        <button data-color="gray"><span class="sw gray"></span>siva</button>
+        <button data-color="blue"><span class="sw blue"></span>plava</button>
+        <button data-color="pe"><span class="sw pe"></span>PE</button>
+      </div>
+
+      <h3>ELEMENTI</h3>
+      <div class="element-list" id="elementList"></div>
+    </aside>
+
+    <section class="workspace-wrap">
+      <svg id="board" viewBox="0 0 1500 850" aria-label="KDElektro radna ploča">
+        <defs>
+          <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="1" fill="#d2d8df" />
+          </pattern>
+          <filter id="shadow" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#0f172a" flood-opacity=".16"/>
+          </filter>
+          <linearGradient id="plateGrad" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#f8fafc"/>
+            <stop offset="1" stop-color="#e9eef5"/>
+          </linearGradient>
+          <linearGradient id="componentFace" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="1" stop-color="#eef2f7"/>
+          </linearGradient>
+          <linearGradient id="rockerGrad" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="1" stop-color="#dfe6ee"/>
+          </linearGradient>
+          <radialGradient id="lampGlass" cx="45%" cy="35" r="70%">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset=".62" stop-color="#f8fafc"/>
+            <stop offset="1" stop-color="#dbe4ef"/>
+          </radialGradient>
+          <linearGradient id="lampBase" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#475569"/>
+            <stop offset=".5" stop-color="#94a3b8"/>
+            <stop offset="1" stop-color="#334155"/>
+          </linearGradient>
+        </defs>
+        <rect x="12" y="12" width="1476" height="826" rx="18" fill="url(#plateGrad)" stroke="#c6d0dc" stroke-width="1.2"/>
+        <rect x="12" y="12" width="1476" height="826" rx="18" fill="url(#grid)" opacity=".45"/>
+        <g id="wiresLayer"></g>
+        <g id="componentsLayer"></g>
+        <g id="previewLayer"></g>
+      </svg>
+    </section>
+
+    <aside class="rightbar">
+      <section class="panel">
+        <h3>ZADATAK</h3>
+        <p id="taskDescription">Spoji instalaciju izravno, bez razvodne kutije.</p>
+      </section>
+      <section class="panel" id="checkPanel">
+        <h3>PROVJERA</h3>
+        <div id="checkList" class="check-list">
+          <div><span class="ico info">i</span> Klikni „Provjeri spojeve”.</div>
+        </div>
+      </section>
+      <section class="panel" id="testPanel">
+        <h3>TESTIRANJE</h3>
+        <p>Testiranje je aktivno nakon ispravnog spoja.</p>
+        <div class="test-controls">
+          <button id="s1Btn">S1</button>
+          <button id="k1Btn">K1</button>
+          <button id="k2Btn">K2</button>
+          <button id="s2Btn">S2</button>
+        </div>
+        <div class="lamp-state">Stanje žarulje <b id="lampState">Neaktivno</b></div>
+        <div class="socket-state" id="socketPowerBox">Utičnica <b id="socketState">Neaktivno</b></div>
+      </section>
+
+      <section class="panel results-panel">
+        <h3>REZULTATI</h3>
+        <div class="candidate-display">Kandidat: <b id="candidateNameDisplay">-</b></div>
+<div class="result-stats">
+          <div><span>Zadatak</span><b id="resultTask">-</b></div>
+          <div><span>Vrijeme</span><b id="resultTime">00:00</b></div>
+          <div><span>Pokušaja</span><b id="resultAttempts">0</b></div>
+          <div><span>Grešaka</span><b id="resultErrors">-</b></div>
+          <div><span>Ocjena</span><b id="resultScore">-</b></div>
+        </div>
+        <div id="resultSummary" class="result-summary">Predaj zadatak za prikaz rezultata.</div>
+        <div class="result-actions">
+          <button id="printResultBtn" class="smallbtn">Ispis / PDF</button>
+          <button id="csvResultBtn" class="smallbtn">CSV</button>
+        </div>
+      </section>
+      <section class="panel">
+        <h3>POMOĆ</h3>
+        <p>1. Odaberi alat Poveži<br>2. Klikni prvi priključak<br>3. Klikni drugi priključak</p>
+        <p class="muted">Vodiči se crtaju pod 90°. Presijecanje vodiča nije spoj. Završni zadatak koristi razvodnu kutiju kao središnje mjesto spajanja.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <span>Zoom: 100%</span>
+    <span>El. čvorovi: <b id="nodeCount">0</b></span>
+    <span>Vodiči: <b id="wireCount">0</b></span>
+    <span>Vrijeme: <b id="examTimer">00:00</b></span>
+    <span class="right">Verzija: v0.9.8</span>
+  </footer>
+
+  <script src="js/elements.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
